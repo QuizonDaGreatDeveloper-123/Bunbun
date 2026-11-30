@@ -1,0 +1,927 @@
+
+:root {
+  --midnight: #070c20;
+  --navy:     #0e1a40;
+  --muted:    #1f3366;
+  --steel:    #5f86c9;
+  --mist:     #9db8e8;
+  --ice:      #dce8ff;
+  --snow:     #f2f6ff;
+  --crimson:  #b30f24;
+  --wine:     #6e0a18;
+  --charcoal: #121217;
+
+  --font: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+
+  --flower: min(90vw, 360px, max(44vh, 250px));
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  color: var(--ice);
+  font-family: var(--font);
+  background: radial-gradient(ellipse at 50% 42%, #1b2d5c 0%, #101c44 42%, var(--midnight) 100%);
+  -webkit-text-size-adjust: 100%;
+}
+
+h1, h2, p { margin: 0; }
+
+
+/* ---------- 3. Night background ---------- */
+.bg {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* soft moonlit haze behind the flower */
+.bg-glow {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 130vmin;
+  height: 130vmin;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(120, 160, 235, 0.2), transparent 60%);
+  animation: glow 7s ease-in-out infinite;
+}
+
+/* a few tiny, quiet stars (drawn on the background itself) */
+.bg::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--ice);
+  opacity: 0.55;
+  box-shadow:
+    8vw 6vh 0 var(--mist),   22vw 14vh 0 var(--ice),  36vw 4vh 0 var(--mist),
+    58vw 9vh 0 var(--ice),   74vw 18vh 0 var(--mist), 91vw 12vh 0 var(--ice),
+    4vw 26vh 0 var(--ice),   96vw 28vh 0 var(--mist), 14vw 52vh 0 var(--mist),
+    88vw 56vh 0 var(--ice),  30vw 70vh 0 var(--ice),  66vw 74vh 0 var(--mist);
+  animation: starFade 6s ease-in-out infinite;
+}
+
+.sparkle {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  font-size: 0.8rem;
+  color: var(--ice);
+  opacity: 0;
+  animation: twinkle 4.5s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+
+/* The old background hearts become tiny bubbles drifting up */
+.bg-heart {
+  position: absolute;
+  left: var(--x);
+  bottom: -1.5rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  font-size: 0;            /* hides the heart character */
+  color: transparent;
+  border: 1px solid rgba(157, 184, 232, 0.6);
+  border-radius: 50%;
+  opacity: 0;
+  animation: drift 18s linear infinite;
+  animation-delay: var(--d);
+}
+
+/* water along the bottom edge */
+.bg-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.6rem;
+  background:
+    radial-gradient(circle at 1.1rem 0, transparent 0.95rem, #162858 1rem) 0 0 / 2.2rem 1.1rem repeat-x,
+    linear-gradient(#162858, #0a1230) 0 1.1rem / 100% calc(100% - 1.1rem) no-repeat;
+  animation: waves 7s linear infinite;
+}
+
+/* bunny ears peeking over the water */
+.bg-ears {
+  position: absolute;
+  left: 28%;
+  bottom: 1.7rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  animation: peek 8s ease-in-out infinite;
+}
+.bg-ears span {
+  position: absolute;
+  bottom: 0;
+  width: 0.8rem;
+  height: 2rem;
+  border-radius: 50% 50% 40% 40% / 75% 75% 25% 25%;
+  background: linear-gradient(to top, #2c4a8f, #6f93d6);
+  opacity: 0.4;
+}
+.bg-ears span:first-child { left: 0;      transform: rotate(-8deg); }
+.bg-ears span:last-child  { left: 1.3rem; transform: rotate(12deg); }
+
+/* shark fins swimming by */
+.bg-fin {
+  position: absolute;
+  left: 0;
+  bottom: 2.1rem;
+  width: 2.2rem;
+  height: 1.7rem;
+  background: linear-gradient(135deg, #4f74b8, #1b3166);
+  clip-path: polygon(8% 100%, 42% 30%, 82% 0, 100% 100%);
+  opacity: 0.4;
+  animation: swim 36s linear infinite;
+}
+.bg-fin--back {
+  width: 1.6rem;
+  height: 1.2rem;
+  opacity: 0.28;
+  animation: swimBack 44s linear infinite;
+  animation-delay: -15s;
+}
+
+
+/* ---------- 4. Page layout (mobile first) ---------- */
+.stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1100px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 1rem 1rem 2rem;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto;
+  grid-template-areas:
+    "main  main"
+    "bunny shark";
+}
+
+.main {
+  grid-area: main;
+  align-self: center;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+/* ----- Intro text: hidden, so the flower is a surprise ----- */
+
+/* the big heading */
+.title { display: none; }
+
+/* the petal counter ("7 petals", "3 petals left") */
+.count { display: none; }
+
+/* The phrase box keeps its space (so nothing jumps), but its starting text
+   ("Pick a petal") is invisible. The script adds the "pop" class on the
+   first petal pick, so from then on the phrase shows normally. */
+.phrase {
+  min-height: 1.2em;
+  font-size: clamp(1.9rem, 9vw, 2.8rem);
+  font-style: italic;
+  line-height: 1.15;
+  color: var(--snow);
+  text-shadow: 0 0 1.2rem rgba(140, 180, 255, 0.6);
+}
+.phrase:not(.pop) { visibility: hidden; }
+.phrase.yes { color: var(--snow); text-shadow: 0 0 1.5rem rgba(160, 200, 255, 0.95); }
+.phrase.no  { color: var(--mist); text-shadow: 0 0 1rem rgba(95, 134, 201, 0.7); }
+.phrase.pop { animation: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+
+
+/* ---------- 5. The flower ---------- */
+.flower-wrap {
+  position: relative;
+  margin: 0.2rem 0 calc(var(--flower) * 0.12);
+}
+
+/* a warm red glow behind the bloom, so it pops against the blue */
+.flower-wrap::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(var(--flower) * 0.5);
+  width: calc(var(--flower) * 1.05);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(179, 15, 36, 0.32), transparent 66%);
+  pointer-events: none;
+}
+
+.flower {
+  --pw: calc(var(--flower) * 0.28);   /* clickable petal width  */
+  --ph: calc(var(--flower) * 0.42);   /* clickable petal length */
+
+  position: relative;
+  width: var(--flower);
+  height: var(--flower);
+  transform-origin: 50% 112%;
+  animation: sway 7s ease-in-out infinite;
+}
+
+/* Back layer: a dark, scalloped rosette of petals tucked behind the clickable ones.
+   It stays in place, so the flower still looks like a flower at the very end. */
+.flower::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: calc(var(--flower) * 0.76);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background:
+    repeating-conic-gradient(from -0.6deg, rgba(0, 0, 0, 0.5) 0 1.2deg, transparent 1.2deg 30deg),
+    radial-gradient(circle, #5a0a16 0%, #3a0610 55%, #1f0308 100%);
+  clip-path: polygon(50.0% 0.0%, 52.6% 0.5%, 55.0% 2.2%, 57.1% 4.9%, 58.7% 8.9%, 59.1% 16.2%, 63.0% 10.1%, 66.3% 7.4%, 69.6% 6.1%, 72.5% 5.9%, 75.0% 6.7%, 77.0% 8.5%, 78.3% 11.1%, 78.7% 14.5%, 78.1% 18.8%, 74.7% 25.3%, 81.2% 21.9%, 85.5% 21.3%, 88.9% 21.7%, 91.5% 23.0%, 93.3% 25.0%, 94.1% 27.5%, 93.9% 30.4%, 92.6% 33.7%, 89.9% 37.0%, 83.8% 40.9%, 91.1% 41.3%, 95.1% 42.9%, 97.8% 45.0%, 99.5% 47.4%, 100.0% 50.0%, 99.5% 52.6%, 97.8% 55.0%, 95.1% 57.1%, 91.1% 58.7%, 83.8% 59.1%, 89.9% 63.0%, 92.6% 66.3%, 93.9% 69.6%, 94.1% 72.5%, 93.3% 75.0%, 91.5% 77.0%, 88.9% 78.3%, 85.5% 78.7%, 81.2% 78.1%, 74.7% 74.7%, 78.1% 81.2%, 78.7% 85.5%, 78.3% 88.9%, 77.0% 91.5%, 75.0% 93.3%, 72.5% 94.1%, 69.6% 93.9%, 66.3% 92.6%, 63.0% 89.9%, 59.1% 83.8%, 58.7% 91.1%, 57.1% 95.1%, 55.0% 97.8%, 52.6% 99.5%, 50.0% 100.0%, 47.4% 99.5%, 45.0% 97.8%, 42.9% 95.1%, 41.3% 91.1%, 40.9% 83.8%, 37.0% 89.9%, 33.7% 92.6%, 30.4% 93.9%, 27.5% 94.1%, 25.0% 93.3%, 23.0% 91.5%, 21.7% 88.9%, 21.3% 85.5%, 21.9% 81.2%, 25.3% 74.7%, 18.8% 78.1%, 14.5% 78.7%, 11.1% 78.3%, 8.5% 77.0%, 6.7% 75.0%, 5.9% 72.5%, 6.1% 69.6%, 7.4% 66.3%, 10.1% 63.0%, 16.2% 59.1%, 8.9% 58.7%, 4.9% 57.1%, 2.2% 55.0%, 0.5% 52.6%, 0.0% 50.0%, 0.5% 47.4%, 2.2% 45.0%, 4.9% 42.9%, 8.9% 41.3%, 16.2% 40.9%, 10.1% 37.0%, 7.4% 33.7%, 6.1% 30.4%, 5.9% 27.5%, 6.7% 25.0%, 8.5% 23.0%, 11.1% 21.7%, 14.5% 21.3%, 18.8% 21.9%, 25.3% 25.3%, 21.9% 18.8%, 21.3% 14.5%, 21.7% 11.1%, 23.0% 8.5%, 25.0% 6.7%, 27.5% 5.9%, 30.4% 6.1%, 33.7% 7.4%, 37.0% 10.1%, 40.9% 16.2%, 41.3% 8.9%, 42.9% 4.9%, 45.0% 2.2%, 47.4% 0.5%);
+  pointer-events: none;
+}
+
+/* Front layer: a brighter inner rosette that sits on top of the petal bases */
+.flower::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: calc(var(--flower) * 0.5);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background:
+    repeating-conic-gradient(from -0.6deg, rgba(20, 0, 5, 0.55) 0 1.2deg, transparent 1.2deg 45deg),
+    radial-gradient(circle, #1a0307 0 16%, #8e0c1f 38%, #c2162d 72%, #e03a52 100%);
+  clip-path: polygon(50.0% 17.0%, 52.0% 11.4%, 54.4% 8.2%, 57.0% 5.8%, 59.7% 4.2%, 62.5% 3.3%, 65.3% 3.0%, 67.9% 3.4%, 70.3% 4.4%, 72.4% 6.0%, 74.2% 8.1%, 75.5% 10.7%, 76.3% 13.8%, 76.5% 17.3%, 75.9% 21.3%, 73.3% 26.7%, 78.7% 24.1%, 82.7% 23.5%, 86.2% 23.7%, 89.3% 24.5%, 91.9% 25.8%, 94.0% 27.6%, 95.6% 29.7%, 96.6% 32.1%, 97.0% 34.7%, 96.7% 37.5%, 95.8% 40.3%, 94.2% 43.0%, 91.8% 45.6%, 88.6% 48.0%, 83.0% 50.0%, 88.6% 52.0%, 91.8% 54.4%, 94.2% 57.0%, 95.8% 59.7%, 96.7% 62.5%, 97.0% 65.3%, 96.6% 67.9%, 95.6% 70.3%, 94.0% 72.4%, 91.9% 74.2%, 89.3% 75.5%, 86.2% 76.3%, 82.7% 76.5%, 78.7% 75.9%, 73.3% 73.3%, 75.9% 78.7%, 76.5% 82.7%, 76.3% 86.2%, 75.5% 89.3%, 74.2% 91.9%, 72.4% 94.0%, 70.3% 95.6%, 67.9% 96.6%, 65.3% 97.0%, 62.5% 96.7%, 59.7% 95.8%, 57.0% 94.2%, 54.4% 91.8%, 52.0% 88.6%, 50.0% 83.0%, 48.0% 88.6%, 45.6% 91.8%, 43.0% 94.2%, 40.3% 95.8%, 37.5% 96.7%, 34.7% 97.0%, 32.1% 96.6%, 29.7% 95.6%, 27.6% 94.0%, 25.8% 91.9%, 24.5% 89.3%, 23.7% 86.2%, 23.5% 82.7%, 24.1% 78.7%, 26.7% 73.3%, 21.3% 75.9%, 17.3% 76.5%, 13.8% 76.3%, 10.7% 75.5%, 8.1% 74.2%, 6.0% 72.4%, 4.4% 70.3%, 3.4% 67.9%, 3.0% 65.3%, 3.3% 62.5%, 4.2% 59.7%, 5.8% 57.0%, 8.2% 54.4%, 11.4% 52.0%, 17.0% 50.0%, 11.4% 48.0%, 8.2% 45.6%, 5.8% 43.0%, 4.2% 40.3%, 3.3% 37.5%, 3.0% 34.7%, 3.4% 32.1%, 4.4% 29.7%, 6.0% 27.6%, 8.1% 25.8%, 10.7% 24.5%, 13.8% 23.7%, 17.3% 23.5%, 21.3% 24.1%, 26.7% 26.7%, 24.1% 21.3%, 23.5% 17.3%, 23.7% 13.8%, 24.5% 10.7%, 25.8% 8.1%, 27.6% 6.0%, 29.7% 4.4%, 32.1% 3.4%, 34.7% 3.0%, 37.5% 3.3%, 40.3% 4.2%, 43.0% 5.8%, 45.6% 8.2%, 48.0% 11.4%);
+  pointer-events: none;
+}
+
+.stem {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  width: 0.6rem;
+  height: calc(var(--flower) * 0.58);
+  transform: translateX(-50%);
+  border-radius: 1rem;
+  background: linear-gradient(90deg, #08080b, #3a1119 50%, #08080b);
+}
+.stem::before,
+.stem::after {
+  content: "";
+  position: absolute;
+  top: 74%;
+  width: calc(var(--flower) * 0.2);
+  height: calc(var(--flower) * 0.095);
+  background: linear-gradient(160deg, #4a1018, #0f0a0d 65%);
+  box-shadow: inset 0 0 0.3rem rgba(220, 47, 71, 0.25);
+}
+.stem::before {
+  left: 100%;
+  border-radius: 0 100% 0 100%;
+  transform-origin: left center;
+  transform: rotate(-22deg);
+}
+.stem::after {
+  right: 100%;
+  border-radius: 100% 0 100% 0;
+  transform-origin: right center;
+  transform: rotate(22deg);
+}
+
+/* the dark center of the flower */
+.core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  width: calc(var(--flower) * 0.19);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 0.16rem solid var(--wine);
+  background: radial-gradient(circle at 35% 30%, #2d2d36, var(--charcoal) 62%, #060608);
+  box-shadow: 0 0 1rem rgba(179, 15, 36, 0.6), inset 0 0 0.5rem #000;
+  pointer-events: none;   /* taps go through to the petals */
+}
+.core::before {             /* tiny seeds */
+  content: "";
+  position: absolute;
+  left: 30%;
+  top: 30%;
+  width: 0.17rem;
+  height: 0.17rem;
+  border-radius: 50%;
+  background: #e9a7b0;
+  box-shadow:
+    0.6rem 0.2rem 0 #e9a7b0,
+    0.2rem 0.65rem 0 #e9a7b0,
+    0.7rem 0.75rem 0 rgba(233, 167, 176, 0.6);
+  opacity: 0.75;
+}
+.core::after {              /* starburst of fine filaments around the center */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 190%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(240, 90, 110, 0.9) 0 2.5deg, transparent 2.5deg 11deg);
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 0 56%, #000 62%, #000 70%, transparent 100%);
+          mask-image: radial-gradient(circle closest-side, transparent 0 56%, #000 62%, #000 70%, transparent 100%);
+}
+
+/* Each clickable petal sits in a "slot" (handles falling) that holds a "rot" (handles the angle) */
+.petal-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: 0;
+  height: 0;
+}
+.petal-rot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform: rotate(var(--angle));
+}
+.petal-slot.falling {
+  z-index: 5;
+  pointer-events: none;
+  animation: drop 0.85s cubic-bezier(0.4, 0, 0.8, 0.6) forwards;
+}
+
+.petal {
+  position: absolute;
+  left: calc(var(--pw) / -2);
+  bottom: 0;
+  width: var(--pw);
+  height: var(--ph);
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  border: 1px solid rgba(255, 150, 165, 0.22);
+  border-radius: 55% 55% 50% 50% / 82% 82% 28% 28%;
+  background:
+    linear-gradient(90deg, transparent 48.5%, rgba(25, 0, 6, 0.35) 50%, transparent 51.5%),
+    radial-gradient(ellipse at 50% 14%, rgba(255, 130, 145, 0.4), transparent 55%),
+    linear-gradient(to top, #2d0409 0%, #6e0a18 28%, #b30f24 62%, #dc2f47 100%);
+  box-shadow:
+    inset 0 0 0.6rem rgba(0, 0, 0, 0.5),
+    inset 0 0.2rem 0.5rem rgba(255, 170, 180, 0.2),
+    0 0 0.8rem rgba(179, 15, 36, 0.4);
+  transform-origin: bottom center;
+  transition: transform 0.2s ease, filter 0.2s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* two soft side veins that fan out from the base */
+.petal::before,
+.petal::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  width: 1px;
+  height: 66%;
+  transform-origin: bottom center;
+  background: linear-gradient(to top, rgba(25, 0, 6, 0.45), transparent);
+}
+.petal::before { transform: rotate(-15deg); }
+.petal::after  { transform: rotate(15deg); }
+
+.petal.next:active { transform: scale(0.95); }
+.petal:focus-visible {
+  outline: 0.18rem solid var(--ice);
+  outline-offset: 0.15rem;
+}
+.petal:disabled { cursor: default; }
+.petal:not(.next) { cursor: default; }
+
+/* The petal you must pick next glows softly */
+.petal-slot.next { z-index: 3; }
+.petal.next { animation: petalGlow 1.8s ease-in-out infinite; }
+
+@media (hover: hover) {
+  .petal.next:hover {
+    transform: translateY(-0.35rem) scale(1.04);
+    filter: brightness(1.2);
+  }
+}
+
+
+/* ---------- 6. Final message + reset button ---------- */
+.final {
+  display: block;
+  max-width: 21rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid rgba(157, 184, 232, 0.4);
+  border-radius: 1rem;
+  background: rgba(31, 51, 102, 0.45);
+  box-shadow: 0 0 1.6rem rgba(95, 134, 201, 0.3);
+  animation: finalIn 0.9s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+.final[hidden] { display: none; }
+.final-title {
+  margin-bottom: 0.3rem;
+  font-size: 1.25rem;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--snow);
+  text-shadow: 0 0 0.9rem rgba(140, 180, 255, 0.8);
+}
+.final p {
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: rgba(220, 232, 255, 0.88);
+}
+
+.reset {
+  min-height: 3rem;
+  margin-top: 0.2rem;
+  padding: 0 1.5rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ice);
+  cursor: pointer;
+  border: 1px solid rgba(157, 184, 232, 0.55);
+  border-radius: 999px;
+  background: rgba(31, 51, 102, 0.5);
+  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.reset:hover { background: rgba(60, 95, 170, 0.6); box-shadow: 0 0 1rem rgba(120, 160, 235, 0.45); }
+.reset:active { transform: scale(0.96); }
+.reset:focus-visible { outline: 0.18rem solid var(--ice); outline-offset: 0.2rem; }
+
+
+/* ---------- 7. Characters (blue, in the bottom corners) ---------- */
+.friend {
+  /* Everything inside the characters is sized in "em", so changing
+     this one number scales the whole character. */
+  font-size: clamp(9px, 2.9vw, 14px);
+  margin-top: 0.5rem;
+}
+.friend--bunny { grid-area: bunny; justify-self: start; align-self: end; }
+.friend--shark { grid-area: shark; justify-self: end;   align-self: end; rotate: -3deg; }
+
+/* ----- Bunny: shy, soft, innocent ----- */
+.bunny {
+  position: relative;
+  width: 10em;
+  height: 11.6em;
+  animation: bob 4.2s ease-in-out infinite;
+}
+
+.bunny-ear {
+  position: absolute;
+  bottom: 6.8em;
+  width: 2.7em;
+  height: 4.6em;
+  border: 0.14em solid #24365f;
+  border-radius: 50% 50% 45% 45% / 75% 75% 25% 25%;
+  background: linear-gradient(to top, #7e9bd6, #a9c2f0);
+  transform-origin: 50% 100%;
+}
+.bunny-ear::after {         /* inner ear */
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  width: 48%;
+  height: 72%;
+  transform: translateX(-50%);
+  border-radius: inherit;
+  background: var(--ice);
+  opacity: 0.85;
+}
+.bunny-ear--l { left: 1.7em;  transform: rotate(-7deg); }
+.bunny-ear--r { right: 1.7em; transform: rotate(26deg); }   /* shy, flopped ear */
+
+.bunny-body {
+  position: absolute;
+  left: 2em;
+  bottom: 0;
+  width: 6em;
+  height: 3.4em;
+  border: 0.14em solid #24365f;
+  border-radius: 50% 50% 40% 40%;
+  background: #7f9cd4;
+}
+
+.bunny-head {
+  position: absolute;
+  left: 1em;
+  bottom: 1.2em;
+  width: 8em;
+  height: 6.4em;
+  border: 0.14em solid #24365f;
+  border-radius: 50% 50% 46% 46% / 55% 55% 45% 45%;
+  background: radial-gradient(circle at 50% 25%, #c5d6f7, #9db8e8 70%, #7b97d0);
+  box-shadow: inset 0 -0.5em 0 rgba(20, 35, 80, 0.15), 0 0 1.4em rgba(150, 190, 255, 0.3);
+}
+
+.eye {
+  position: absolute;
+  top: 2.6em;
+  width: 1.05em;
+  height: 1.35em;
+  border-radius: 50%;
+  background: #12204a;
+  animation: blink 5s infinite;
+}
+.eye::after {               /* sparkle in the eye */
+  content: "";
+  position: absolute;
+  top: 0.15em;
+  left: 0.2em;
+  width: 0.38em;
+  height: 0.38em;
+  border-radius: 50%;
+  background: var(--snow);
+}
+.eye--l { left: 1.9em; }
+.eye--r { right: 1.9em; }
+
+.blush {
+  position: absolute;
+  top: 3.7em;
+  width: 1.5em;
+  height: 0.8em;
+  border-radius: 50%;
+  background: rgba(235, 243, 255, 0.75);
+}
+.blush--l { left: 0.7em; }
+.blush--r { right: 0.7em; }
+
+.nose {
+  position: absolute;
+  left: 50%;
+  top: 3.6em;
+  width: 0.7em;
+  height: 0.5em;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 60% 60%;
+  background: #5a78b8;
+}
+.mouth {
+  position: absolute;
+  left: 50%;
+  top: 4.1em;
+  width: 1.2em;
+  height: 0.6em;
+  transform: translateX(-50%);
+}
+.mouth::before,
+.mouth::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 0.6em;
+  height: 0.5em;
+  border-bottom: 0.14em solid #24365f;
+  border-radius: 0 0 50% 50%;
+}
+.mouth::before { left: 0; }
+.mouth::after  { right: 0; }
+
+.paw {
+  position: absolute;
+  bottom: 0.4em;
+  z-index: 2;
+  width: 2.3em;
+  height: 2em;
+  border: 0.14em solid #24365f;
+  border-radius: 50%;
+  background: #9db8e8;
+}
+.paw::after {               /* tiny paw pad */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 0.7em;
+  height: 0.55em;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--ice);
+  opacity: 0.85;
+}
+.paw--l { left: 2.1em; }
+.paw--r { right: 2.1em; }
+
+.bunny-heart {
+  position: absolute;
+  top: 2.2em;
+  left: -0.2em;
+  font-size: 1.6em;
+  color: var(--ice);
+  text-shadow: 0 0 0.5em rgba(140, 180, 255, 0.9);
+  animation: floatHeart 3.4s ease-in-out infinite;
+}
+
+/* ----- Shark: cute, grumpy, protective ----- */
+.shark {
+  position: relative;
+  width: 11em;
+  height: 9.5em;
+  animation: bob 4.8s ease-in-out infinite 0.7s;
+}
+
+.shark-fin {
+  position: absolute;
+  top: 0;
+  left: 3.6em;
+  width: 3.6em;
+  height: 3.6em;
+  background: linear-gradient(135deg, #5b80c4, #1b3166 70%);
+  clip-path: polygon(10% 100%, 45% 30%, 80% 0, 100% 100%);
+}
+
+.flipper {
+  position: absolute;
+  bottom: 1.6em;
+  width: 2.6em;
+  height: 2.2em;
+  background: #35599b;
+}
+.flipper--l { left: -0.4em;  clip-path: polygon(100% 10%, 0 70%, 100% 100%); }
+.flipper--r { right: -0.4em; clip-path: polygon(0 10%, 100% 70%, 0 100%); }
+
+.shark-body {
+  position: absolute;
+  left: 0.5em;
+  bottom: 0;
+  width: 10em;
+  height: 7.6em;
+  overflow: hidden;
+  border: 0.14em solid #172a57;
+  border-radius: 50% 50% 42% 42% / 60% 60% 40% 40%;
+  background: linear-gradient(to bottom, #4a70b5 0%, #243f7d 65%);
+  box-shadow: 0 0 1.4em rgba(95, 134, 201, 0.35);
+}
+
+.s-cheek {
+  position: absolute;
+  top: 3.5em;
+  width: 1.7em;
+  height: 0.9em;
+  border-radius: 50%;
+  background: rgba(157, 190, 245, 0.5);
+}
+.s-cheek--l { left: 0.9em; }
+.s-cheek--r { right: 0.9em; }
+
+.s-eye {
+  position: absolute;
+  top: 2.1em;
+  width: 1.3em;
+  height: 1.5em;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--snow);
+  animation: blink 6s infinite 1s;
+}
+.s-eye::before {            /* heavy grumpy eyelid */
+  content: "";
+  position: absolute;
+  top: -0.1em;
+  left: -25%;
+  width: 150%;
+  height: 58%;
+  background: #3a5ca3;
+  border-bottom: 0.14em solid #172a57;
+}
+.s-eye::after {             /* pupil, looking toward the flower */
+  content: "";
+  position: absolute;
+  left: 12%;
+  bottom: 0.12em;
+  width: 0.75em;
+  height: 0.8em;
+  border-radius: 50%;
+  background: #12204a;
+}
+.s-eye--l { left: 2.6em;  }
+.s-eye--r { right: 2.6em; }
+.s-eye--l::before { transform: rotate(14deg); }
+.s-eye--r::before { transform: rotate(-14deg); }
+
+.shark-mouth {
+  position: absolute;
+  left: 50%;
+  top: 3.9em;
+  width: 3.2em;
+  height: 1em;
+  transform: translateX(-50%);
+  border-top: 0.17em solid var(--snow);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;     /* a little frown */
+}
+.shark-mouth::before,
+.shark-mouth::after {       /* two cute teeth */
+  content: "";
+  position: absolute;
+  top: 0.3em;
+  width: 0;
+  height: 0;
+  border-left: 0.35em solid transparent;
+  border-right: 0.35em solid transparent;
+  border-top: 0.6em solid var(--snow);
+}
+.shark-mouth::before { left: 0.45em; }
+.shark-mouth::after  { right: 0.45em; }
+
+.shark-belly {
+  position: absolute;
+  left: 50%;
+  bottom: -0.2em;
+  width: 7em;
+  height: 2.8em;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 0 0 / 80% 80% 0 0;
+  background: linear-gradient(#eaf1ff, #c3d5f5);
+}
+
+.shark-heart {
+  position: absolute;
+  top: -0.1em;
+  right: 0.6em;
+  font-size: 1.6em;
+  color: var(--ice);
+  text-shadow: 0 0 0.5em rgba(140, 180, 255, 0.9);
+  opacity: 0;
+  transform: translateY(0.6em) scale(0.5);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+
+/* ---------- 8. "Done" state ---------- */
+.stage.done .core  { animation: corePulse 1.8s ease-in-out infinite; }
+.stage.done .blush { animation: blushPulse 1.6s ease-in-out infinite; }
+.stage.done .shark-heart { opacity: 1; transform: translateY(0) scale(1); }
+
+
+/* ---------- 9. Little hearts when you pick a petal ---------- */
+.float-heart {
+  position: fixed;
+  z-index: 5;
+  pointer-events: none;
+  font-size: 1.1rem;
+  color: var(--ice);
+  text-shadow: 0 0 0.6rem rgba(140, 180, 255, 0.9);
+  animation: rise 1.4s ease-out forwards;
+}
+
+
+/* ---------- 10. Animations ---------- */
+@keyframes sway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50%      { transform: rotate(1.2deg); }
+}
+@keyframes drop {
+  0%   { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; }
+  18%  { transform: translate(0, -0.5rem) rotate(calc(var(--spin) * 0.15)) scale(1.08); opacity: 1; }
+  100% { transform: translate(var(--dx), calc(var(--flower) * 0.75)) rotate(var(--spin)) scale(0.7); opacity: 0; }
+}
+@keyframes pop {
+  0%   { transform: scale(0.7); opacity: 0; }
+  60%  { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes finalIn {
+  from { opacity: 0; transform: translateY(0.8rem) scale(0.92); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes rise {
+  0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.6); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% - 5rem)) scale(1.15); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-0.5em); }
+}
+@keyframes blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95%           { transform: scaleY(0.1); }
+}
+@keyframes floatHeart {
+  0%, 100% { transform: translateY(0) scale(1);     opacity: 0.9; }
+  50%      { transform: translateY(-0.6em) scale(1.15); opacity: 0.5; }
+}
+@keyframes blushPulse {
+  0%, 100% { background: rgba(235, 243, 255, 0.75); }
+  50%      { background: rgba(255, 255, 255, 1); box-shadow: 0 0 0.6em rgba(190, 215, 255, 0.9); }
+}
+@keyframes corePulse {
+  0%, 100% { box-shadow: 0 0 1rem rgba(179, 15, 36, 0.6), inset 0 0 0.5rem #000; }
+  50%      { box-shadow: 0 0 2.2rem rgba(220, 47, 71, 1), inset 0 0 0.5rem #000; }
+}
+@keyframes petalGlow {
+  0%, 100% {
+    box-shadow:
+      inset 0 0 0.6rem rgba(0, 0, 0, 0.5),
+      inset 0 0.2rem 0.5rem rgba(255, 170, 180, 0.2),
+      0 0 0.8rem rgba(255, 90, 110, 0.6),
+      0 0 1.4rem rgba(179, 15, 36, 0.5);
+    filter: brightness(1.1);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0.6rem rgba(0, 0, 0, 0.35),
+      inset 0 0.2rem 0.5rem rgba(255, 200, 205, 0.4),
+      0 0 1.1rem rgba(255, 210, 215, 0.95),
+      0 0 2.2rem rgba(255, 77, 99, 0.95);
+    filter: brightness(1.35);
+  }
+}
+@keyframes glow {
+  0%, 100% { opacity: 0.8; }
+  50%      { opacity: 1; }
+}
+@keyframes starFade {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 0.8; }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0;    transform: scale(0.6); }
+  50%      { opacity: 0.75; transform: scale(1.1); }
+}
+@keyframes drift {
+  0%   { opacity: 0;   transform: translateY(0); }
+  10%  { opacity: 0.5; }
+  90%  { opacity: 0.35; }
+  100% { opacity: 0;   transform: translateY(-105vh); }
+}
+@keyframes waves {
+  to { background-position: 2.2rem 0, 0 1.1rem; }
+}
+@keyframes peek {
+  0%, 100% { transform: translateY(0.9rem); }
+  50%      { transform: translateY(0); }
+}
+@keyframes swim {
+  from { transform: translateX(-3rem); }
+  to   { transform: translateX(calc(100vw + 3rem)); }
+}
+@keyframes swimBack {
+  from { transform: translateX(calc(100vw + 3rem)) scaleX(-1); }
+  to   { transform: translateX(-3rem) scaleX(-1); }
+}
+
+
+/* ---------- 11. Desktop upgrade ---------- */
+@media (min-width: 880px) {
+  :root { --flower: min(84vw, 420px, 60vh); }
+
+  .stage {
+    grid-template-columns: 1fr minmax(0, 480px) 1fr;
+    grid-template-rows: auto;
+    grid-template-areas: "bunny main shark";
+    align-items: center;
+    padding: 2rem 2rem 4rem;
+  }
+  .friend { font-size: clamp(13px, 1.5vw, 18px); margin-top: 0; }
+  .friend--bunny { justify-self: end;   align-self: end; }
+  .friend--shark { justify-self: start; align-self: end; }
+}
+
+
+/* ---------- 12. Respect "reduce motion" ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .petal.next {
+    box-shadow: 0 0 1.1rem rgba(255, 210, 215, 0.95), 0 0 2rem rgba(255, 77, 99, 0.9) !important;
+  }
+}

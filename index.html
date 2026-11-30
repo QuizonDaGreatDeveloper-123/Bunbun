@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0508">
+  <title>Bun</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Decorative background (hidden from screen readers) -->
+  <div class="bg" aria-hidden="true">
+    <div class="bg-glow"></div>
+
+    <span class="sparkle" style="--x:10%; --y:12%; --d:0s">&#x2726;&#xFE0E;</span>
+    <span class="sparkle" style="--x:84%; --y:9%;  --d:1.2s">&#x2726;&#xFE0E;</span>
+    <span class="sparkle" style="--x:92%; --y:38%; --d:2.4s">&#x2726;&#xFE0E;</span>
+    <span class="sparkle" style="--x:5%;  --y:46%; --d:0.8s">&#x2726;&#xFE0E;</span>
+    <span class="sparkle" style="--x:30%; --y:5%;  --d:3.1s">&#x2726;&#xFE0E;</span>
+    <span class="sparkle" style="--x:70%; --y:60%; --d:1.9s">&#x2726;&#xFE0E;</span>
+
+    <span class="bg-heart" style="--x:14%; --d:0s">&#x2665;&#xFE0E;</span>
+    <span class="bg-heart" style="--x:42%; --d:-6s">&#x2665;&#xFE0E;</span>
+    <span class="bg-heart" style="--x:66%; --d:-11s">&#x2665;&#xFE0E;</span>
+    <span class="bg-heart" style="--x:88%; --d:-3s">&#x2665;&#xFE0E;</span>
+
+    <!-- A bunny peeking over the waves, and shark fins swimming by -->
+    <div class="bg-ears"><span></span><span></span></div>
+    <div class="bg-fin"></div>
+    <div class="bg-fin bg-fin--back"></div>
+    <div class="bg-wave"></div>
+  </div>
+
+  <main class="stage" id="stage">
+
+    <section class="main">
+      <h1 class="title">Love me, love me not</h1>
+
+      <p class="phrase" id="phrase" aria-live="polite">Pick a petal</p>
+      <p class="count" id="count"></p>
+
+      <div class="flower-wrap">
+        <div class="flower" id="flower" role="group" aria-label="A flower with petals to pick">
+          <div class="stem"></div>
+          <div class="core"></div>
+          <!-- Petals are added here by script.js -->
+        </div>
+      </div>
+
+      <div class="final" id="final" hidden>
+        <h2 class="final-title">YIIIEEE!!! SABI NA NGA BA MAHAL MO 'KO EH :33</h2>
+        <p>I love you, baby!!! Aayusin natin lahat ng tampuhan at problema natin haa. Walang iwanan 'to, kapag iniwan mo 'ko babatuhin ko bahay niyo. Mahal na mahal na mahal kita dapat alam mooooooo!!! MWAHHH!!!</p>
+      </div>
+
+      <button class="reset" id="reset" type="button">Start over</button>
+    </section>
+
+    <!-- Shy bunny (built with HTML + CSS only) -->
+    <div class="friend friend--bunny" role="img" aria-label="A shy little red bunny">
+      <div class="bunny">
+        <span class="bunny-ear bunny-ear--l"></span>
+        <span class="bunny-ear bunny-ear--r"></span>
+        <span class="bunny-body"></span>
+        <div class="bunny-head">
+          <span class="blush blush--l"></span>
+          <span class="blush blush--r"></span>
+          <span class="eye eye--l"></span>
+          <span class="eye eye--r"></span>
+          <span class="nose"></span>
+          <span class="mouth"></span>
+        </div>
+        <span class="paw paw--l"></span>
+        <span class="paw paw--r"></span>
+        <span class="bunny-heart">&#x2665;&#xFE0E;</span>
+      </div>
+    </div>
+
+    <!-- Grumpy, protective shark (built with HTML + CSS only) -->
+    <div class="friend friend--shark" role="img" aria-label="A grumpy little shark guarding the flower">
+      <div class="shark">
+        <span class="shark-fin"></span>
+        <span class="flipper flipper--l"></span>
+        <span class="flipper flipper--r"></span>
+        <div class="shark-body">
+          <span class="s-cheek s-cheek--l"></span>
+          <span class="s-cheek s-cheek--r"></span>
+          <span class="s-eye s-eye--l"></span>
+          <span class="s-eye s-eye--r"></span>
+          <span class="shark-mouth"></span>
+          <span class="shark-belly"></span>
+        </div>
+        <span class="shark-heart">&#x2665;&#xFE0E;</span>
+      </div>
+    </div>
+
+  </main>
+
+  <noscript>
+    <p style="position:relative; z-index:2; text-align:center; padding:1rem; color:#f7ecec;">
+      This little ritual needs JavaScript to pick petals.
+    </p>
+  </noscript>
+
+  <script src="script.js"></script>
+</body>
+</html>
